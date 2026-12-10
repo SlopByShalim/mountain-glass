@@ -55,6 +55,9 @@ Either way, the app appears as **Mountain Glass** in your app drawer. It install
 * **Turning the phone:** sideways shows everything on one screen; upright stacks it top to bottom (scroll down on a resort page for the alerts and the week). It follows your phone's **Auto-rotate** setting: with rotation locked, the app stays as it is.
 * **Location:** the first time, Android asks for location permission. Tap **Allow** (while using the app is enough). If location is off, drive times say "Turn on location", and everything else still works. Your position is checked again every time drive times refresh (every 10 minutes).
 * **Refresh button (bottom-right):** fetches everything now.
+* **Menu button (bottom-left):** tap to open, tap again to close.
+  * **Mountains:** pick up to 6 resorts from the EPIC and IKON lists (each split by region; US resorts only). Your picks show as chips at the top; tap ✕ to remove one. Tap **Done** to apply. The overview and swipe order follow the order you picked them.
+  * **API keys:** replace the TomTom or CDOT key on this phone. **Use built-in key** puts the original back. The line under each key says which one is in use and whether it's working.
 
 The sky follows the time of day (night, morning, day, evening, from the resorts' sunrise and sunset), snow falls on the page of any resort where it's snowing, and the snowboarder changes pose with the time of day and every 20 minutes.
 
@@ -62,8 +65,9 @@ The sky follows the time of day (night, morning, day, evening, from the resorts'
 
 | To change | Edit |
 |---|---|
-| Resorts, API keys, units, refresh times, 24-hour clock | `www/config.js` |
-| Logos | put files in `www/logos/`, named exactly like the resort (`Keystone.png`, `Copper Mountain.svg`, …) |
+| Built-in API keys, units, refresh times, 24-hour clock | `www/config.js` |
+| The list of resorts you can pick (position, forecast elevation, Colorado roads to watch) | `www/catalog.js` |
+| Logos | put files in `www/logos/`, named exactly like the resort's `name` in `catalog.js` (`Vail.png`, `Copper Mountain.svg`, `Hidden Valley PA.png`, …). No file = a pin icon. |
 | The look | `www/glass.js` (snowboarder poses are near the top) and `www/glass.css` |
 
 After any change, update the app:
@@ -79,6 +83,7 @@ Then click **▶ Run** in Android Studio again, or rebuild the APK.
 
 ## How it works
 
+* **Road alerts come from CDOT, so they only cover Colorado roads.** Resorts in other states still get weather and drive times; their alert card just says there's nothing reported (for Utah, Wyoming, Montana and New Mexico it still watches the Colorado part of the drive, e.g. I-70 or I-25).
 * `www/data.js` fetches the weather (including the 24-hour and 8-day forecast) for each resort, finds the phone's location, then asks TomTom for drive times from there and filters CDOT road alerts to the roads between you and each resort.
 * `www/glass.js` draws the screen. The one-line outlook at the top of each resort's cards ("Snow tapering by 1 AM. 2" more by morning…") is written by the app from the forecast numbers.
 * **Last good data is saved on the phone**, so it shows the most recent picture immediately when opened, even with no signal.

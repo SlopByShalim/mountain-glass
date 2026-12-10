@@ -1,0 +1,90 @@
+// Menu (bottom-left button): Mountains (pick up to 6 resorts) and API keys.
+// Tap the button to open the menu, tap it again to close; picking an item closes it.
+"use strict";
+(function () {
+  const $ = id => document.getElementById(id);
+  const btn = $("menuBtn"), menu = $("menu");
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  function setMenu(open) { menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); }
+  btn.addEventListener("click", () => setMenu(menu.hidden));
+  menu.addEventListener("click", e => {
+    const item = e.target.closest("[data-panel]");
+    if (!item) return;
+    setMenu(false);
+    item.dataset.panel === "mountains" ? openMountains() : openKeys();
+  });
+
+  // ---------------- Mountains ----------------
+  const P = window.RESORT_PICKS;
+  let picks = [], tab = "EPIC";
+  const sheet = $("mountainsPanel");
+  function openMountains() {
+    picks = P.picked.slice();
+    tab = P.all[picks[0]]?.pass || "EPIC";
+    drawMountains();
+    sheet.hidden = false;
+  }
+  function drawMountains() {
+    const full = picks.length >= P.MAX;
+    const regions = window.CATALOG[tab];
+    sheet.querySelector(".count").textContent = `${picks.length} of ${P.MAX} picked`;
+    sheet.querySelector(".chips").innerHTML = picks.map(n =>
+      `<button class="pickchip" data-remove="${esc(n)}">${esc(P.all[n].label || n)}<span aria-label="remove">✕</span></button>`).join("")
+      || `<span class="hint">Pick at least one mountain</span>`;
+    sheet.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+    sheet.querySelector(".list").innerHTML = Object.entries(regions).map(([region, list]) => `
+      <h3>${esc(region)}</h3>
+      <div class="grid">${list.map(r => {
+        const on = picks.includes(r.name), off = !on && full;
+        return `<label class="pick${on ? " on" : ""}${off ? " off" : ""}">
+          <input type="checkbox" data-name="${esc(r.name)}" ${on ? "checked" : ""} ${off ? "disabled" : ""}>
+          <i class="box"></i><span>${esc(r.label || r.name)}<small>${esc(r.state)}</small></span></label>`;
+      }).join("")}</div>`).join("");
+    sheet.querySelector(".done").disabled = !picks.length;
+    sheet.querySelector(".full").hidden = !full;
+  }
+  sheet.addEventListener("change", e => {
+    const n = e.target.dataset.name;
+    if (!n) return;
+    if (e.target.checked) { if (picks.length < P.MAX && !picks.includes(n)) picks.push(n); }
+    else picks = picks.filter(x => x !== n);
+    const top = sheet.querySelector(".list").scrollTop;
+    drawMountains();
+    sheet.querySelector(".list").scrollTop = top;
+  });
+  sheet.addEventListener("click", e => {
+    const t = e.target.closest("[data-tab],[data-remove],.done,.cancel");
+    if (!t) return;
+    if (t.dataset.tab) { tab = t.dataset.tab; drawMountains(); sheet.querySelector(".list").scrollTop = 0; }
+    else if (t.dataset.remove) { picks = picks.filter(x => x !== t.dataset.remove); drawMountains(); }
+    else if (t.classList.contains("cancel")) sheet.hidden = true;
+    else if (t.classList.contains("done")) {
+      if (picks.join("|") === P.picked.join("|")) { sheet.hidden = true; return; }
+      P.save(picks);                       // saves and restarts the app with the new mountains
+    }
+  });
+
+  // ---------------- API keys ----------------
+  const keys = $("keysPanel");
+  function openKeys() {
+    const cur = DataService.keys(), def = DataService.defaultKeys(), st = DataService.status();
+    keys.querySelector("[name=tomtom]").value = cur.tomtom;
+    keys.querySelector("[name=cotrip]").value = cur.cotrip;
+    const line = (name, k) => {
+      const s = st[k];
+      const which = cur[name] === def[name] ? "Using the built-in key" : "Using your key";
+      return `${which}${s ? ` · ${s.ok ? "working" : "problem: " + s.msg}` : ""}`;
+    };
+    keys.querySelector("[data-status=tomtom]").textContent = line("tomtom", "driving");
+    keys.querySelector("[data-status=cotrip]").textContent = line("cotrip", "roads");
+    keys.hidden = false;
+  }
+  keys.addEventListener("click", e => {
+    const t = e.target.closest("[data-default],.save,.cancel");
+    if (!t) return;
+    if (t.dataset.default) keys.querySelector(`[name=${t.dataset.default}]`).value = DataService.defaultKeys()[t.dataset.default];
+    else if (t.classList.contains("cancel")) keys.hidden = true;
+    else DataService.saveKeys({ tomtom: keys.querySelector("[name=tomtom]").value, cotrip: keys.querySelector("[name=cotrip]").value });
+  });
+})();

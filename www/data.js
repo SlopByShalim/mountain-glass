@@ -222,6 +222,7 @@ const DataService = (() => {
   }
   function eventsForResort(events, r, pad = 0.15) {
     const h = from() || r, wanted = (r.roads || []).map(routeRegex);
+    if (!wanted.length) return { status: "clear", events: [] };   // no Colorado roads on the way (CDOT only covers Colorado)
     const latLo = Math.min(h.lat, r.lat) - pad, latHi = Math.max(h.lat, r.lat) + pad;
     const lonLo = Math.min(h.lon, r.lon) - pad, lonHi = Math.max(h.lon, r.lon) + pad;
     const hits = [], seen = new Set();
@@ -379,7 +380,13 @@ const DataService = (() => {
     hasData: () => C.resorts.some(r => cache[r.name].weather?.data),
     status: () => JSON.parse(JSON.stringify(status)),
     keys: () => ({ tomtom: KEYS.tomtom || "", cotrip: KEYS.cotrip || "" }),
-    saveKeys(k) { localStorage.setItem(KEY_STORE, JSON.stringify(k)); location.reload(); },
+    defaultKeys: () => ({ tomtom: C.api_keys?.tomtom || "", cotrip: C.api_keys?.cotrip || "" }),
+    // Save replacement keys. A key equal to the built-in one (or left blank) goes back to the built-in one.
+    saveKeys(k) {
+      const def = C.api_keys || {}, out = {};
+      for (const name of ["tomtom", "cotrip"]) { const v = (k[name] || "").trim(); if (v && v !== def[name]) out[name] = v; }
+      localStorage.setItem(KEY_STORE, JSON.stringify(out)); location.reload();
+    },
     refreshNow() { return runDue(true); },     // fetch everything now; resolves when done
 
   };

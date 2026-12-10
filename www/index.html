@@ -12,13 +12,52 @@
   <!-- page 0 is the overview; the next pages are the resorts, in the same order -->
   <div id="pager"></div>
 
+  <!-- bottom-left: menu -->
+  <div id="menu" hidden>
+    <button data-panel="mountains">Mountains</button>
+    <button data-panel="keys">API keys</button>
+  </div>
+  <button id="menuBtn" class="round" aria-label="Menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </button>
+
+  <!-- Mountains: pick up to 6 -->
+  <div id="mountainsPanel" class="sheet" hidden>
+    <div class="head">
+      <div><h2>Mountains</h2><div class="count"></div></div>
+      <div class="actions"><button class="cancel">Cancel</button><button class="done">Done</button></div>
+    </div>
+    <div class="chips"></div>
+    <div class="tabs"><button data-tab="EPIC">EPIC</button><button data-tab="IKON">IKON</button></div>
+    <div class="full" hidden>That's 6. Remove one to pick another.</div>
+    <div class="list"></div>
+  </div>
+
+  <!-- API keys -->
+  <div id="keysPanel" class="sheet small" hidden>
+    <div class="head">
+      <div><h2>API keys</h2><div class="count">Saved on this phone only</div></div>
+      <div class="actions"><button class="cancel">Cancel</button><button class="save">Save</button></div>
+    </div>
+    <div class="list">
+      <label class="field"><b>TomTom key</b><small>Live-traffic drive times. Blank = drive times without traffic.</small>
+        <input name="tomtom" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <span class="row2"><small data-status="tomtom"></small><button data-default="tomtom">Use built-in key</button></span></label>
+      <label class="field"><b>CDOT key</b><small>Colorado road closures and chain laws. Blank = road alerts off.</small>
+        <input name="cotrip" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <span class="row2"><small data-status="cotrip"></small><button data-default="cotrip">Use built-in key</button></span></label>
+    </div>
+  </div>
+
   <div id="updated"></div>
-  <button id="refreshBtn" aria-label="Refresh now">
+  <button id="refreshBtn" class="round" aria-label="Refresh now">
     <svg viewBox="0 0 24 24" width="26" height="26"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
 
   <script src="config.js"></script>
+  <script src="catalog.js"></script>
   <script src="data.js"></script>
   <script src="glass.js"></script>
+  <script src="menu.js"></script>
 </body>
 </html>
