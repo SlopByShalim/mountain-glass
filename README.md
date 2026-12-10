@@ -121,6 +121,7 @@ A 4×1 widget like the phone's weather widget: weather icon, temperature, and th
 | Built-in API keys, units, refresh times, 24-hour clock | `www/config.js` |
 | The list of resorts you can pick (position, forecast elevation, Colorado roads to watch) | `www/catalog.js` |
 | Logos | put files in `www/logos/`, named exactly like the resort's `name` in `catalog.js` (`Vail.png`, `Copper Mountain.svg`, `Hidden Valley PA.png`, …). No file = a pin icon. |
+| The app icon | `assets/` (see section 7) |
 | The look | `www/glass.js` (snowboarder poses are near the top) and `www/glass.css` |
 | The widget's look | `setup/widget/res/layout/mountain_widget.xml` (layout, text sizes) and `setup/widget/res/drawable/widget_bg.xml` (colors, roundness); after editing, run `npm run android:patch` |
 
@@ -130,10 +131,25 @@ npx cap sync android
 ```
 Then click **▶ Run** in Android Studio again, or rebuild the APK.
 
-## 7. Optional: an app icon
+## 7. The app icon
 
-1. Make a square PNG at least 1024×1024 px and save it as `assets/icon.png` (create the `assets` folder).
-2. Run `npx @capacitor/assets generate --android`, then `npx cap sync android` and rebuild.
+Mountain Glass comes with its own icon (a frosted-glass badge with mountains, a moon and a snowflake). The files are in the `assets` folder:
+
+| File | What it is |
+|---|---|
+| `assets/icon-foreground.png` | The badge, on a transparent background (1024×1024) |
+| `assets/icon-background.png` | The night-sky background (1024×1024) |
+| `assets/icon-only.png` | Both combined, for older phones |
+| `assets/icon-source/*.svg` | The editable originals |
+
+**To put the icon into the Android app** (once after installing, and again whenever the icon files change):
+```
+npx @capacitor/assets generate --android
+npx cap sync android
+```
+Then click **▶ Run**. If the phone still shows the old icon, uninstall the app and run it again (some launchers remember icons).
+
+**To use your own icon instead:** replace the three PNGs with your own 1024×1024 images and run the two commands above. Modern Android crops icons into circles, squircles and other shapes, so keep the important part of `icon-foreground.png` inside the middle ~60% of the canvas.
 
 ## How it works
 

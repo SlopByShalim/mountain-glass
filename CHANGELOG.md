@@ -3,6 +3,14 @@
 All notable changes to Mountain Glass are listed here, newest first.
 Version numbers follow `MAJOR.MINOR.PATCH`. They stay below 1.0 while the app is still changing quickly.
 
+## [0.4.1] - 2026-12-10
+
+### Added
+- **App icon**: a frosted-glass badge with mountains, a moon and a snowflake on the night-sky background, matching the app's cards. Files in `assets/` (`icon-foreground.png`, `icon-background.png`, `icon-only.png`) with editable SVG originals in `assets/icon-source/`. Run `npx @capacitor/assets generate --android` to put it into the Android project.
+
+### Changed
+- README: section 7 now covers the app icon (the files, the command, and how to swap in your own).
+
 ## [0.4.0] - 2026-12-10
 
 ### Added
