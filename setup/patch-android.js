@@ -55,7 +55,11 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(WidgetBridgePlugin.class);   // lets the app send data to the home-screen widget
         super.onCreate(savedInstanceState);
+        // The screen is drawn to a fixed design and scaled to the phone, so don't let the
+        // phone's font-size setting enlarge the text on top of that (it made text spill out of cards)
+        getBridge().getWebView().getSettings().setTextZoom(100);
         // Keep the screen on while the app is open (delete this line to let the phone sleep normally)
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         // Draw into the camera-notch area too
@@ -85,4 +89,30 @@ public class MainActivity extends BridgeActivity {
 fs.mkdirSync(javaDir, { recursive: true });
 fs.writeFileSync(activityPath, activity);
 console.log("✓ Full-screen and keep-awake added (" + path.relative(root, activityPath) + ")");
+// 3) Home-screen widget: copy its code + layout into the Android project and register it
+const widgetSrc = path.join(__dirname, "widget");
+const resDir = path.join(root, "android", "app", "src", "main", "res");
+for (const f of fs.readdirSync(path.join(widgetSrc, "java"))) {
+  const code = fs.readFileSync(path.join(widgetSrc, "java", f), "utf8").split("__PACKAGE__").join(appId);
+  fs.writeFileSync(path.join(javaDir, f), code);
+}
+for (const sub of fs.readdirSync(path.join(widgetSrc, "res"))) {
+  fs.mkdirSync(path.join(resDir, sub), { recursive: true });
+  for (const f of fs.readdirSync(path.join(widgetSrc, "res", sub)))
+    fs.copyFileSync(path.join(widgetSrc, "res", sub, f), path.join(resDir, sub, f));
+}
+manifest = fs.readFileSync(manifestPath, "utf8");
+if (!manifest.includes(".MountainWidget")) {
+  manifest = manifest.replace("</application>",
+`    <receiver android:name=".MountainWidget" android:exported="false" android:label="Mountain Glass">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/mountain_widget_info" />
+        </receiver>
+    </application>`);
+  fs.writeFileSync(manifestPath, manifest);
+}
+console.log("✓ Home-screen widget added (long-press the home screen → Widgets → Mountain Glass)");
+
 console.log("Done. Next: npx cap sync android, then npx cap open android");

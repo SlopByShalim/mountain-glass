@@ -37,26 +37,25 @@
       <h3>${esc(region)}</h3>
       <div class="grid">${list.map(r => {
         const on = picks.includes(r.name), off = !on && full;
-        return `<label class="pick${on ? " on" : ""}${off ? " off" : ""}">
-          <input type="checkbox" data-name="${esc(r.name)}" ${on ? "checked" : ""} ${off ? "disabled" : ""}>
-          <i class="box"></i><span>${esc(r.label || r.name)}<small>${esc(r.state)}</small></span></label>`;
+        // plain buttons (not hidden checkboxes): focusing a hidden checkbox made the browser scroll the whole panel
+        return `<button type="button" class="pick${on ? " on" : ""}${off ? " off" : ""}" data-name="${esc(r.name)}"
+          role="checkbox" aria-checked="${on}" ${off ? "disabled" : ""}><i class="box"></i><span>${esc(r.label || r.name)}<small>${esc(r.state)}</small></span></button>`;
       }).join("")}</div>`).join("");
     sheet.querySelector(".done").disabled = !picks.length;
     sheet.querySelector(".full").hidden = !full;
   }
-  sheet.addEventListener("change", e => {
-    const n = e.target.dataset.name;
-    if (!n) return;
-    if (e.target.checked) { if (picks.length < P.MAX && !picks.includes(n)) picks.push(n); }
-    else picks = picks.filter(x => x !== n);
-    const top = sheet.querySelector(".list").scrollTop;
-    drawMountains();
-    sheet.querySelector(".list").scrollTop = top;
-  });
   sheet.addEventListener("click", e => {
-    const t = e.target.closest("[data-tab],[data-remove],.done,.cancel");
-    if (!t) return;
-    if (t.dataset.tab) { tab = t.dataset.tab; drawMountains(); sheet.querySelector(".list").scrollTop = 0; }
+    const t = e.target.closest("[data-name],[data-tab],[data-remove],.done,.cancel");
+    if (!t || t.disabled) return;
+    if (t.dataset.name) {                      // tap a resort: pick it, or unpick it
+      const n = t.dataset.name;
+      if (picks.includes(n)) picks = picks.filter(x => x !== n);
+      else if (picks.length < P.MAX) picks.push(n);
+      const list = sheet.querySelector(".list"), top = list.scrollTop;
+      drawMountains();
+      list.scrollTop = top;                    // stay where you were in the list
+    }
+    else if (t.dataset.tab) { tab = t.dataset.tab; drawMountains(); sheet.querySelector(".list").scrollTop = 0; }
     else if (t.dataset.remove) { picks = picks.filter(x => x !== t.dataset.remove); drawMountains(); }
     else if (t.classList.contains("cancel")) sheet.hidden = true;
     else if (t.classList.contains("done")) {
@@ -64,6 +63,10 @@
       P.save(picks);                       // saves and restarts the app with the new mountains
     }
   });
+
+  // Safety net: the panels themselves never scroll (only the list inside them does).
+  // If anything nudges one (like the phone scrolling a focused item into view), put it straight back.
+  document.querySelectorAll(".sheet").forEach(el => el.addEventListener("scroll", () => { el.scrollTop = 0; el.scrollLeft = 0; }));
 
   // ---------------- API keys ----------------
   const keys = $("keysPanel");

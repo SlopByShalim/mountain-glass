@@ -6,6 +6,7 @@ html, body {
   margin: 0; height: 100%; overflow: hidden; background: #0b1a4a; color: #fff;
   font-family: "Inter Display", "Inter", "Roboto", "Noto Sans", sans-serif; -webkit-font-smoothing: antialiased;
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
 #sky, #snow { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #snow { pointer-events: none; }
@@ -34,7 +35,10 @@ html, body {
 .when .time { font-size: 76px; font-weight: 300; letter-spacing: -2px; line-height: 1.05; }
 
 /* ---------- overview ---------- */
-.mini { width: 286px; height: 356px; padding: 28px; cursor: pointer; }
+.mini { width: 286px; height: 356px; padding: 28px; cursor: pointer; display: flex; flex-direction: column; overflow: hidden; }
+.mini > * { flex: none; }
+.mini > svg.spark { flex: 0 1 auto; min-height: 18px; margin-top: 12px; }   /* the trend line shrinks first on short cards */
+.mini .hilo { margin-top: auto !important; padding-top: 8px; }
 .mini:active { transform: scale(.98); }
 .mini .name { display: flex; align-items: center; gap: 12px; min-height: 38px; font-weight: 700; font-size: 25px; white-space: nowrap; overflow: hidden; }
 .mini .name img { width: 38px; height: 38px; object-fit: contain; flex: none; }
@@ -52,7 +56,9 @@ html, body {
 .hero .name { display: inline-flex; align-items: center; gap: 18px; font-weight: 700; font-size: 58px; letter-spacing: -.5px; cursor: pointer; }
 .hero .name img, .hero .name svg { width: 66px; height: 66px; object-fit: contain; }
 .hero .temp { font-weight: 300; font-size: 210px; line-height: .9; letter-spacing: -6px; margin: 26px 0 8px -8px; }
-.hero .drive { font-weight: 700; font-size: 54px; letter-spacing: -.3px; }
+.hero .drive { font-weight: 700; font-size: 54px; letter-spacing: -.3px; display: inline-flex; align-items: center; gap: 14px; cursor: pointer; }
+.hero .drive svg.dir { width: .62em; height: .62em; opacity: .85; flex: none; }
+.hero .drive:active { opacity: .7; }
 .hero .ast { color: #ffc24a; }
 .hero .snow24 { font-weight: 600; font-size: 34px; margin-top: 8px; color: rgba(255, 255, 255, .92); }
 .hero .hilo { font-weight: 600; font-size: 32px; margin-top: 46px; }
@@ -151,7 +157,7 @@ body.portrait #updated { display: none; }
 
 .sheet {
   position: fixed; z-index: 20; inset: calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
-  display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; color: #eef2fa;
+  display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; overflow: clip; color: #eef2fa;
   background: rgba(10, 18, 44, .94); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 16px 48px rgba(0, 0, 0, .55);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-family: inherit;
 }
@@ -173,13 +179,14 @@ body.portrait #updated { display: none; }
   color: rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .07); }
 .sheet .tabs button.on { color: #fff; background: rgba(120, 180, 255, .3); }
 .sheet .full { margin: 0 16px 6px; font-size: 12px; color: #ffc24a; }
-.sheet .list { flex: 1; overflow-y: auto; padding: 0 16px 16px; -webkit-overflow-scrolling: touch; }
+.sheet .list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px; -webkit-overflow-scrolling: touch; }
 .sheet h3 { margin: 14px 0 6px; font-size: 13px; letter-spacing: .6px; text-transform: uppercase; color: rgba(238, 242, 250, .6); }
 .sheet .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 6px; }
-.sheet .pick { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); cursor: pointer; }
+.sheet .pick { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); cursor: pointer;
+  width: 100%; border: 0; color: inherit; font-family: inherit; text-align: left; }
+.sheet .pick:disabled { cursor: default; }
 .sheet .pick.on { background: rgba(120, 180, 255, .18); }
 .sheet .pick.off { opacity: .35; }
-.sheet .pick input { position: absolute; opacity: 0; pointer-events: none; }
 .sheet .pick .box { flex: none; width: 18px; height: 18px; border-radius: 5px; border: 2px solid rgba(255, 255, 255, .5); }
 .sheet .pick.on .box { background: #4a8dff; border-color: #4a8dff;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-size: 100%; }
@@ -192,3 +199,21 @@ body.portrait #updated { display: none; }
   color: #fff; font: 14px/1.2 ui-monospace, "Roboto Mono", monospace; }
 .sheet .row2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .sheet .row2 button { border: 0; background: none; color: #9fc4ff; font: 600 13px/1 inherit; font-family: inherit; padding: 4px 0; white-space: nowrap; }
+
+/* time + date beside the resort details (resort pages), a bit smaller than on the overview */
+.when.side { left: auto; }
+.when.side .date { font-size: 26px; }
+.when.side .time { font-size: 64px; }
+body.portrait .when.side .date { font-size: 32px; }
+body.portrait .when.side .time { font-size: 80px; }
+
+/* "Open Google Maps?" confirmation */
+.confirm { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(2, 6, 20, .55); padding: 20px; }
+.confirm[hidden] { display: none; }
+.confirm .box { width: min(360px, 100%); border-radius: 22px; padding: 20px 20px 16px; color: #eef2fa;
+  background: rgba(14, 24, 56, .96); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 18px 50px rgba(0, 0, 0, .55); font-family: inherit; }
+.confirm h2 { margin: 0 0 8px; font-size: 19px; }
+.confirm .msg { margin: 0 0 18px; font-size: 14.5px; line-height: 1.4; color: rgba(238, 242, 250, .78); }
+.confirm .actions { display: flex; justify-content: flex-end; gap: 8px; }
+.confirm button { border: 0; border-radius: 18px; padding: 10px 18px; font: 600 14px/1 inherit; font-family: inherit; color: #fff; background: rgba(255, 255, 255, .12); }
+.confirm .go { background: #4a8dff; }

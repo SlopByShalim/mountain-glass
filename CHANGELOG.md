@@ -3,6 +3,18 @@
 All notable changes to Mountain Glass are listed here, newest first.
 Version numbers follow `MAJOR.MINOR.PATCH`. They stay below 1.0 while the app is still changing quickly.
 
+## [0.3.0] - 2026-12-09
+
+### Added
+- **Home-screen widget** (4×1), styled like the phone's weather widget. It shows the weather icon, temperature, and the resort's logo and name on the left, and the drive time and top road alert on the right. Tap the left third to switch mountains, the middle to open the app, and the right to refresh in place.
+- Native widget code in `setup/widget/` (`MountainWidget`, `WidgetRefresher`, `WidgetBridgePlugin`, layout and background). `npm run android:patch` copies it into the Android project.
+- `www/widget.js`: sends the widget fresh data every time the app refreshes.
+- **Directions**: tap a resort's drive time to open Google Maps directions from where you are, after a confirmation.
+
+### Changed
+- Glass styling and resort pages updated for the directions button.
+- `data.js` saves data and the last known location for the widget to use.
+
 ## [0.2.0] - 2026-12-09
 
 ### Added

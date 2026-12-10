@@ -142,6 +142,8 @@ const UMB = `<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3a9 9 
 const FLAKE = `<svg width="22" height="22" viewBox="-12 -12 24 24" stroke="rgba(255,255,255,.9)" stroke-width="2.2" stroke-linecap="round"><path d="M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5"/></svg>`;
 const ROAD = `<svg width="34" height="34" viewBox="0 0 24 24"><path d="M9 3 5 21M15 3l4 18" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 5v2.5M12 10.5v3M12 16.5v3" stroke="#ffc24a" stroke-width="2" stroke-linecap="round"/></svg>`;
 const CHECK = `<svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#7ee08a" stroke-width="2"/><path d="M8 12.5l3 3 5-6" stroke="#7ee08a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// small "directions" arrow after the drive time on resort pages (tap it to open Google Maps)
+const DIRECTIONS = `<svg class="dir" viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 14.5v-3h5.5M12.5 9l2.5 2.5L12.5 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const PIN = `<svg viewBox="0 0 24 24"><path d="M12 22s7-7.2 7-12a7 7 0 0 0-14 0c0 4.8 7 12 7 12Z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="#fff" stroke-width="2"/></svg>`;
 
 // ---------------- reading the data ----------------
@@ -283,9 +285,10 @@ function foreground(riderX, peakY, k, spread, height = 1080) {
 
 // ---------------- page pieces ----------------
 function dotsHTML(on) { return `<div class="dots">${Array.from({ length: pageCount() }, (_, i) => `<i class="${i === on ? "on" : ""}"></i>`).join("")}</div>`; }
-function whenHTML(top) {
+function whenHTML(top, right) {        // right = distance from the right edge: right-aligned beside something
   const t = now();
-  return `<div class="when shadowed" style="top:${top}px"><div class="date">${t.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}</div>
+  const place = right == null ? `top:${top}px` : `top:${top}px; left:auto; right:${right}px; text-align:right`;
+  return `<div class="when shadowed${right == null ? "" : " side"}" style="${place}"><div class="date">${t.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}</div>
     <div class="time" data-clock>${hhmm(t, D.clock_24h)}</div></div>`;
 }
 // Drive time, or a nudge to turn location on (drive times always start from where the phone is)
@@ -325,16 +328,20 @@ function miniCard(r, i, x, y, w, h) {
 function overview() {
   const n = D.resorts.length;
   if (PORTRAIT) {                                   // two columns of cards under the scene
-    const cw = 486, ch = 400, gap = 36, x0 = 36, y0 = 880, rows = Math.ceil(n / 2);
-    let s = foreground(820, 820, .78, 230, 960) + dotsHTML(0) + ticker(36, 74, 1008);
+    // Cards sit just above the corner buttons (bottom ~210 design px), on any phone height
+    const rows = Math.ceil(n / 2), gap = 36, cw = 486, x0 = 36, BUTTONS = 210, TOP = 360;
+    const ch = Math.max(330, Math.min(400, Math.floor((H - BUTTONS - TOP) / rows) - gap));
+    const y0 = Math.max(TOP, H - BUTTONS - rows * (ch + gap) + gap);
+    const peak = Math.max(TOP + 40, y0 - 50);
+    let s = foreground(820, peak, .78, 230, y0 + 80) + dotsHTML(0) + ticker(36, 74, 1008);
     D.resorts.forEach((r, i) => s += miniCard(r, i, x0 + (i % 2) * (cw + gap), y0 + Math.floor(i / 2) * (ch + gap), cw, ch));
     const end = y0 + rows * (ch + gap);
-    return { html: s + whenHTML(Math.max(end + 10, H - 210)), h: Math.max(H, end + 230) };
+    return { html: s + whenHTML(170), h: Math.max(H, end - gap + BUTTONS) };    // time + date under the alerts bar
   }
   const cw = 286, gap = 22, total = n * cw + (n - 1) * gap, x0 = Math.round((W - total) / 2);
   let s = foreground(W - 300, 470, .62, 260) + dotsHTML(0) + ticker(200, 62, W - 400);
   D.resorts.forEach((r, i) => s += miniCard(r, i, x0 + i * (cw + gap), 500, cw, 356));
-  return { html: s + whenHTML(918), h: 1080 };
+  return { html: s + whenHTML(158), h: 1080 };                      // time + date under the alerts bar
 }
 function graph(temps, w, h) {
   const lo = Math.min(...temps), hi = Math.max(...temps), cw = w / temps.length;
@@ -345,9 +352,10 @@ function graph(temps, w, h) {
 }
 // Where the resort-page cards go, for each layout
 function cardBoxes() {
-  if (PORTRAIT) return { hourly: [36, 1000, 1008, 640], alert: [36, 1676, 1008, 260], week: [36, 1972, 1008, 864], when: 2880, h: 3200 };
+  // when: [top, right] — upright: top right across from the temperature; sideways: just left of the conditions card
+  if (PORTRAIT) return { hourly: [36, 1000, 1008, 640], alert: [36, 1676, 1008, 260], week: [36, 1972, 1008, 864], when: [250, 70], h: 3050 };
   const x = W - 1100;
-  return { hourly: [x, 50, 520, 600], alert: [x, 676, 520, 236], week: [W - 550, 50, 500, 852], when: 918, h: 1080 };
+  return { hourly: [x, 50, 520, 600], alert: [x, 676, 520, 236], week: [W - 550, 50, 500, 852], when: [250, W - x + 40], h: 1080 };
 }
 function hourlyCard(r, [x, y, w, h]) {
   const wx = r.weather?.data, hrs = (wx?.detail?.hours || []).slice(0, 6);
@@ -383,12 +391,12 @@ function resortPage(r, i) {
   s += dotsHTML(i) + `<div class="hero shadowed" style="left:${PORTRAIT ? 70 : 110}px; top:${PORTRAIT ? 110 : 70}px">
     <div class="name" data-home>${r.logo ? `<img src="${r.logo}" alt="">` : PIN}${esc(r.name)}</div>
     <div class="temp">${wx ? wx.temp + "°" : "—"}</div>
-    <div class="drive" style="color:${driveColor(r)}">${driveHTML(r, "ast")}</div>
+    <div class="drive" data-directions="${i - 1}" style="color:${driveColor(r)}">${driveHTML(r, "ast")}${DIRECTIONS}</div>
     <div class="snow24">24hr snowfall ${fmtSnow(wx?.snow_past_24h)}</div>
     <div class="hilo">${det?.hi != null ? `↑ ${det.hi}° / ↓ ${det.lo}°` : ""}</div>
     <div class="feels">${det?.feels != null ? `Feels like ${det.feels}°` : ""}</div></div>`;
   s += hourlyCard(r, B.hourly) + alertCard(r, B.alert) + weekCard(r, B.week);
-  return { html: s + whenHTML(B.when), h: B.h };
+  return { html: s + whenHTML(B.when[0], B.when[1]), h: B.h };
 }
 
 // ---------------- render + interaction ----------------
@@ -409,13 +417,29 @@ function render() {
   pager.scrollLeft = page * innerWidth;
 }
 pager.addEventListener("click", e => {
-  const t = e.target.closest("[data-open],[data-home],[data-hours],[data-alert],[data-ticker]");
+  const t = e.target.closest("[data-open],[data-home],[data-hours],[data-alert],[data-ticker],[data-directions]");
   if (!t) return;
-  if (t.dataset.open) goTo(+t.dataset.open);                       // overview card -> its resort page
+  if (t.dataset.directions) openDirections(D.resorts[+t.dataset.directions]);   // drive time -> Google Maps
+  else if (t.dataset.open) goTo(+t.dataset.open);                       // overview card -> its resort page
   else if (t.hasAttribute("data-home")) goTo(0);                   // resort name -> back to the overview
   else if (t.hasAttribute("data-hours")) { hourMode = hourMode === "pop" ? "snow" : "pop"; refreshCards(true, false); }
   else if (t.dataset.alert) { alertIndex[t.dataset.alert] = (alertIndex[t.dataset.alert] || 0) + 1; refreshCards(false, true); }
   else if (t.hasAttribute("data-ticker")) { tickerIndex++; refreshCards(false, true); }
+});
+// Google Maps driving directions to the resort, starting from wherever the phone is.
+// Asks first (it leaves the app). The app hands Google links to the phone, so this opens the
+// Google Maps app (or the browser if Maps isn't installed).
+function openDirections(r) {
+  if (!r) return;
+  const box = document.getElementById("mapsConfirm");
+  box.querySelector(".msg").textContent = `Get driving directions to ${r.name}? This will leave Mountain Glass.`;
+  box.dataset.url = `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}&travelmode=driving`;
+  box.hidden = false;
+}
+document.getElementById("mapsConfirm").addEventListener("click", e => {
+  const box = e.currentTarget;
+  if (e.target.closest(".go")) { box.hidden = true; window.__lastDirections = box.dataset.url; location.href = box.dataset.url; }
+  else if (e.target.closest(".cancel") || e.target === box) box.hidden = true;   // Cancel, or tap outside the box
 });
 // Redraw just the hourly cards (after the snowfall toggle) or the alert cards (as they rotate)
 function refreshCards(hours, alerts) {

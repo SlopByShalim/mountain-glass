@@ -50,6 +50,7 @@ Either way, the app appears as **Mountain Glass** in your app drawer. It install
 * **It opens on the overview:** a card for each resort, road alerts rotating along the top (tap to see the next), and the time and date at the bottom.
 * **See a resort:** tap its card, or swipe left. Keep swiping to go through the resorts in the same order as the overview. The dots at the top show where you are.
 * **Back to the overview:** tap the resort's name at the top of its page, or swipe back.
+* **Directions:** on a resort's page, tap the drive time (the small diamond arrow next to it shows it's tappable). The app asks "Open Google Maps?" first; tap **Open Maps** for driving directions from where you are to the resort, or **Cancel** (or tap outside the box) to stay.
 * **Hourly row:** tap it (or the small button under it) to switch between chance of precipitation and snowfall per hour.
 * **Driving alert card:** rotates by itself; tap it to see the next alert.
 * **Turning the phone:** sideways shows everything on one screen; upright stacks it top to bottom (scroll down on a resort page for the alerts and the week). It follows your phone's **Auto-rotate** setting: with rotation locked, the app stays as it is.
@@ -61,6 +62,17 @@ Either way, the app appears as **Mountain Glass** in your app drawer. It install
 
 The sky follows the time of day (night, morning, day, evening, from the resorts' sunrise and sunset), snow falls on the page of any resort where it's snowing, and the snowboarder changes pose with the time of day and every 20 minutes.
 
+## Home-screen widget
+
+A 4×1 widget like the phone's weather widget: weather icon, temperature, and the resort's logo and name on the left; drive time (colored like in the app) and the top road alert on the right.
+
+* **Add it:** long-press an empty spot on the home screen → **Widgets** → **Mountain Glass** → drag it onto the screen. You can stretch it wider.
+* **Tap the left third** to switch to the next of your picked mountains (same order as the app).
+* **Tap the middle third** to open the app.
+* **Tap the right third** to refresh right there, without opening the app: the bottom line says "Refreshing…" for a few seconds, then everything updates (weather, drive times and road alerts for all your mountains). If there's no signal it says "Couldn't refresh" and keeps the last data.
+* **The app also updates it** every time the app refreshes. Right after installing, open the app once so the widget knows your mountains and keys.
+* **Drive times from the widget** start from the phone's last known position, or the last place the app saw you if Android doesn't share it with a widget.
+
 ## 5. Changing settings or logos
 
 | To change | Edit |
@@ -69,6 +81,7 @@ The sky follows the time of day (night, morning, day, evening, from the resorts'
 | The list of resorts you can pick (position, forecast elevation, Colorado roads to watch) | `www/catalog.js` |
 | Logos | put files in `www/logos/`, named exactly like the resort's `name` in `catalog.js` (`Vail.png`, `Copper Mountain.svg`, `Hidden Valley PA.png`, …). No file = a pin icon. |
 | The look | `www/glass.js` (snowboarder poses are near the top) and `www/glass.css` |
+| The widget's look | `setup/widget/res/layout/mountain_widget.xml` (layout, text sizes) and `setup/widget/res/drawable/widget_bg.xml` (colors, roundness); after editing, run `npm run android:patch` |
 
 After any change, update the app:
 ```

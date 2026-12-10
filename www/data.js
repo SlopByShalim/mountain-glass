@@ -255,9 +255,19 @@ const DataService = (() => {
     if (locating) return locating;              // one request at a time; drive times and road alerts share it
     locating = new Promise(resolve => {
       if (!navigator.geolocation) { hereError = "This device can't share its location"; return resolve(); }
+      let done = false;
+      const finish = () => { if (!done) { done = true; resolve(); } };
+      // Safety net: some phones never answer at all (e.g. the permission prompt didn't appear,
+      // or Location is switched off). Don't wait forever: after 25 s say so, and keep listening.
+      const giveUp = setTimeout(() => { if (!here) hereError = "Couldn't get your location"; notify(); finish(); }, 25000);
       navigator.geolocation.getCurrentPosition(
-        pos => { here = { lat: pos.coords.latitude, lon: pos.coords.longitude }; hereError = null; resolve(); },
-        err => { hereError = err.code === 1 ? "Location is off for this app" : "Couldn't find your location"; resolve(); },
+        pos => {
+          const late = done;
+          here = { lat: pos.coords.latitude, lon: pos.coords.longitude }; hereError = null;
+          clearTimeout(giveUp); finish();
+          if (late) { lastRun.driving = 0; lastRun.roads = 0; runDue(false); }   // answer came late: fetch drive times now
+        },
+        err => { hereError = err.code === 1 ? "Location is off for this app" : "Couldn't find your location"; clearTimeout(giveUp); finish(); },
         { enableHighAccuracy: false, timeout: 15000, maximumAge: 5 * 60e3 });
     }).finally(() => { locating = null; });
     return locating;
@@ -273,7 +283,11 @@ const DataService = (() => {
     async weather() {
       let fails = 0, err = null;
       await Promise.all(C.resorts.map(async r => {
-        try { store(r.name, "weather", await fetchWeather(r)); } catch (e) { fails++; err = e; store(r.name, "weather", null, e); }
+        try { store(r.name, "weather", await fetchWeather(r)); }
+        catch (e) {                                  // one quick retry before giving up until the next refresh
+          await new Promise(ok => setTimeout(ok, 2000));
+          try { store(r.name, "weather", await fetchWeather(r)); } catch (e2) { fails++; err = e2; store(r.name, "weather", null, e2); }
+        }
       }));
       setStatus("weather", !fails, fails ? `${fails} resort(s) failed: ${err}` : "Open-Meteo OK");
     },
@@ -283,9 +297,13 @@ const DataService = (() => {
       if (before && here && milesBetween(before, here) > 1) lastRun.roads = 0;   // moved: re-filter road alerts too
       if (!here) { setStatus("driving", false, hereError); notify(); return; }
       let fails = 0, err = null;
-      const run = () => Promise.all(C.resorts.map(async r => {
-        try { store(r.name, "driving", await fetchDrive(r)); } catch (e) { fails++; err = e; store(r.name, "driving", null, e); }
-      }));
+      // One at a time: TomTom's free plan only allows a few requests per second, so six at once got one refused
+      const run = async () => {
+        for (const r of C.resorts) {
+          try { store(r.name, "driving", await fetchDrive(r)); } catch (e) { fails++; err = e; store(r.name, "driving", null, e); }
+          await new Promise(ok => setTimeout(ok, 250));
+        }
+      };
       await run();
       if (fails && KEYS.tomtom && !tomtomBlocked && looksBlocked(err)) {
         tomtomBlocked = true; fails = 0; await run();          // fall back to OSRM (no traffic)
@@ -358,7 +376,7 @@ const DataService = (() => {
   function getData() {
     return {
       home: "your location",
-      origin: { found: !!here, error: here ? null : hereError },
+      origin: { found: !!here, error: here ? null : hereError, lat: here?.lat ?? null, lon: here?.lon ?? null },
       metric: METRIC,
       clock_24h: !!C.display.clock_24h,
       roads_enabled: !!KEYS.cotrip && !roadsBlocked,
