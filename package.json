@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "@capacitor/android": "latest",
-    "@capacitor/core": "latest"
+    "@capacitor/core": "latest",
+    "@capacitor/clipboard": "latest"
   },
   "devDependencies": {
     "@capacitor/cli": "latest"

@@ -1,6 +1,6 @@
 # Mountain Glass for Android
 
-> **First time after downloading from GitHub:** copy `www/config.example.js` to `www/config.js` and paste your TomTom and COtrip keys into it. `config.js` is listed in `.gitignore`, so your keys never get uploaded.
+> **New install from GitHub?** Follow sections 1–4 below. The app works without any keys; for live-traffic drive times and Colorado road alerts you'll add two free API keys, and the app's **welcome screen** walks you through getting them (section 3).
 
 A phone weather-app style view of your ski resorts: temperature, drive time, 24-hour snowfall, the next hours, road alerts and the week ahead, over an animated mountain scene with a snowboarder. Drive times always start from **where the phone is**. It works upright or sideways.
 
@@ -17,20 +17,60 @@ It fetches everything on the phone itself (Open-Meteo weather, TomTom drive time
 
 ## 2. Create the Android project (one time)
 
-1. Unzip `mountain-report-glass.zip` somewhere easy, such as your Desktop.
-2. Open the `mountain-report-glass` folder in File Explorer, click the address bar, type `cmd` and press Enter.
-3. Run these one at a time:
+1. **Get the code.** On the GitHub page, click the green **Code** button → **Download ZIP**, and unzip it somewhere easy, such as your Desktop. (Or, with Git installed: `git clone https://github.com/SlopByShalim/mountain-glass.git`.)
+2. Open the `mountain-glass` folder in File Explorer, click the address bar, type `cmd` and press Enter.
+3. **Create your settings file.** The app reads its settings from `www/config.js`, which isn't on GitHub (so nobody's keys get uploaded). Make it from the example:
+   ```
+   copy www\config.example.js www\config.js
+   ```
+   Leave the two keys in it blank (`""`) to use the welcome screen (section 3), or paste your keys in now if you already have them.
+4. Run these one at a time:
    ```
    npm install
    npm run android:add
    npx cap sync android
    npx cap open android
    ```
-   * `npm install` downloads Capacitor, the toolkit that turns the web app into an Android app.
-   * `npm run android:add` creates the `android` folder, then lets the app turn with the phone, makes it full-screen, keeps the screen awake and adds the location permission.
+   * `npm install` downloads Capacitor, the toolkit that turns the web app into an Android app, and its clipboard plugin.
+   * `npm run android:add` creates the `android` folder, then lets the app turn with the phone, makes it full-screen, keeps the screen awake, adds the location permission and installs the home-screen widget.
    * `npx cap open android` opens the project in Android Studio. **The first time, wait for the progress bar at the bottom ("Gradle sync") to finish.** It can take 5–10 minutes.
 
-## 3. Put it on your phone
+## 3. Get your free API keys
+
+Weather, forecasts and drive times work without any keys. Two free keys add more:
+
+| Key | What it adds | Without it |
+|---|---|---|
+| **TomTom** | Drive times with live traffic, colored green / amber / red by delay | Drive times without traffic |
+| **CDOT (COtrip)** | Colorado road closures and chain laws (the alert cards and the * next to drive times) | No road alerts |
+
+### The easy way: the welcome screen
+The first time the app opens with no keys, it shows a **welcome screen**:
+1. Tap **Get a key** next to TomTom. The website opens in your browser.
+2. Sign in or register, find your key (see below) and **copy** it.
+3. Switch back to Mountain Glass. It spots the copied key and fills it into the right box (or tap **Paste**). A check mark means the key works.
+4. Do the same for CDOT.
+5. Tap **Save keys**. Or tap **Skip for now** and add them later from the menu (bottom-left button) → **API keys**, which has the same **Get a key** and **Paste** buttons.
+
+The app can't sign in to those sites for you (that would mean giving it your passwords), so the copy-and-come-back step is the one manual part.
+
+### Getting the TomTom key
+1. Go to **https://my.tomtom.com** and create a free account (confirm your email if asked).
+2. Open the **API keys** (or **Keys**) section of your dashboard. New accounts usually already have a key; if not, create one.
+3. Copy the key: a string of about 32 letters and numbers.
+
+The free plan includes a daily allowance of requests that's plenty for personal use.
+
+### Getting the CDOT key
+1. Go to **https://manage-api.cotrip.org/login** and register for an account.
+2. New accounts may need to be approved; watch for an email. This can take a little while, so it's fine to skip CDOT and add it later.
+3. Sign in and copy your API key. It looks like `XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX`.
+
+### Other ways to add or change keys
+* **In the app, any time:** menu → **API keys**. Keys entered in the app are saved only on that phone.
+* **In `www/config.js`, before building:** paste them between the quotes (`tomtom: "…"`, `cotrip: "…"`), then run `npx cap sync android` and rebuild. They become the built-in keys for your copy of the app. `config.js` is in `.gitignore`, so they never get uploaded to GitHub.
+
+## 4. Put it on your phone
 
 **Option A: straight from Android Studio over USB (easiest for updates)**
 1. On the phone, turn on developer mode: **Settings → About phone → tap "Build number" 7 times.**
@@ -45,8 +85,9 @@ It fetches everything on the phone itself (Open-Meteo weather, TomTom drive time
 
 Either way, the app appears as **Mountain Glass** in your app drawer. It installs separately from Mountain Report, so you can keep both.
 
-## 4. Using the app
+## 5. Using the app
 
+* **First launch without keys:** the welcome screen helps you get and enter your two free API keys (see section 3). Tap **Skip for now** if you'd rather do it later.
 * **It opens on the overview:** a card for each resort, road alerts rotating along the top (tap to see the next), and the time and date at the bottom.
 * **See a resort:** tap its card, or swipe left. Keep swiping to go through the resorts in the same order as the overview. The dots at the top show where you are.
 * **Back to the overview:** tap the resort's name at the top of its page, or swipe back.
@@ -73,7 +114,7 @@ A 4×1 widget like the phone's weather widget: weather icon, temperature, and th
 * **The app also updates it** every time the app refreshes. Right after installing, open the app once so the widget knows your mountains and keys.
 * **Drive times from the widget** start from the phone's last known position, or the last place the app saw you if Android doesn't share it with a widget.
 
-## 5. Changing settings or logos
+## 6. Changing settings or logos
 
 | To change | Edit |
 |---|---|
@@ -89,7 +130,7 @@ npx cap sync android
 ```
 Then click **▶ Run** in Android Studio again, or rebuild the APK.
 
-## 6. Optional: an app icon
+## 7. Optional: an app icon
 
 1. Make a square PNG at least 1024×1024 px and save it as `assets/icon.png` (create the `assets` folder).
 2. Run `npx @capacitor/assets generate --android`, then `npx cap sync android` and rebuild.

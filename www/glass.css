@@ -217,3 +217,30 @@ body.portrait .when.side .time { font-size: 80px; }
 .confirm .actions { display: flex; justify-content: flex-end; gap: 8px; }
 .confirm button { border: 0; border-radius: 18px; padding: 10px 18px; font: 600 14px/1 inherit; font-family: inherit; color: #fff; background: rgba(255, 255, 255, .12); }
 .confirm .go { background: #4a8dff; }
+
+/* key boxes with a Paste button (welcome screen + API keys panel) */
+.sheet .in { display: flex; gap: 8px; }
+.sheet .in input { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .2);
+  background: rgba(0, 0, 0, .25); color: #fff; font: 14px/1.2 ui-monospace, "Roboto Mono", monospace; }
+.sheet .in button, .sheet .site { border: 0; border-radius: 10px; padding: 0 14px; font: 600 13px/1 inherit; font-family: inherit;
+  color: #fff; background: rgba(255, 255, 255, .12); white-space: nowrap; }
+.sheet .row2 > span { display: flex; gap: 14px; }
+
+/* first-run welcome */
+.welcome { max-width: 620px; margin: 0 auto; }
+.welcome .list { padding: 22px 20px 18px; }
+.welcome h2 { font-size: 24px; margin: 0 0 8px; }
+.welcome .lead { margin: 0 0 10px; font-size: 15px; line-height: 1.45; color: rgba(238, 242, 250, .85); }
+.welcome .how { margin: 0 0 14px; padding-left: 20px; font-size: 14px; line-height: 1.5; color: rgba(238, 242, 250, .78); }
+.welcome .svc { padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, .06); margin-bottom: 10px; }
+.welcome .svc .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.welcome .svc .top b { display: block; font-size: 16px; }
+.welcome .svc .top small { font-size: 12.5px; color: rgba(238, 242, 250, .6); }
+.welcome .site { padding: 10px 14px; background: #4a8dff; }
+.welcome .in button { min-height: 40px; }
+.welcome .st { display: block; min-height: 16px; margin-top: 6px; font-size: 12.5px; color: rgba(238, 242, 250, .7); }
+.welcome .st.ok { color: #7ee08a; } .welcome .st.bad { color: #ff9a8b; } .welcome .st.offline { color: #ffc24a; }
+.welcome .note { font-size: 12.5px; line-height: 1.45; color: rgba(238, 242, 250, .6); margin: 6px 0 14px; }
+.welcome .actions { display: flex; justify-content: flex-end; gap: 8px; }
+.welcome .actions button { border: 0; border-radius: 18px; padding: 11px 18px; font: 600 14px/1 inherit; font-family: inherit; color: #fff; background: rgba(255, 255, 255, .12); }
+.welcome .actions .save { background: #4a8dff; }

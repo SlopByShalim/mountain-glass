@@ -3,6 +3,17 @@
 All notable changes to Mountain Glass are listed here, newest first.
 Version numbers follow `MAJOR.MINOR.PATCH`. They stay below 1.0 while the app is still changing quickly.
 
+## [0.4.0] - 2026-12-10
+
+### Added
+- **Welcome screen** on first launch when the app has no API keys. **Get a key** opens my.tomtom.com or the CDOT COtrip API site; after you copy a key there and come back, the app fills it in from the clipboard (or tap **Paste**) and checks that it works. **Save keys** to finish, or **Skip for now** and add them later.
+- `www/onboarding.js`: the welcome screen, plus shared key tools (clipboard, key check).
+- **API keys** panel: **Paste** and **Get a key** buttons, a check that each key works, and it fills in a copied key when you come back from the website.
+- `@capacitor/clipboard` plugin, so the app can read a copied key (run `npm install` after updating).
+
+### Changed
+- README: new **Get your free API keys** section (the welcome screen, where to find each key on the TomTom and CDOT sites, and other ways to add them). Setup now starts from the GitHub download and includes creating `www/config.js` from `config.example.js`. Keys in `config.js` are optional.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added

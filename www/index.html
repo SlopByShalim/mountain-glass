@@ -41,11 +41,36 @@
     </div>
     <div class="list">
       <label class="field"><b>TomTom key</b><small>Live-traffic drive times. Blank = drive times without traffic.</small>
-        <input name="tomtom" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <span class="row2"><small data-status="tomtom"></small><button data-default="tomtom">Use built-in key</button></span></label>
+        <span class="in"><input name="tomtom" autocomplete="off" autocapitalize="off" spellcheck="false"><button data-paste="tomtom">Paste</button></span>
+        <span class="row2"><small data-status="tomtom"></small><span><button data-site="tomtom">Get a key ↗</button> <button data-default="tomtom">Use built-in key</button></span></span></label>
       <label class="field"><b>CDOT key</b><small>Colorado road closures and chain laws. Blank = road alerts off.</small>
-        <input name="cotrip" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <span class="row2"><small data-status="cotrip"></small><button data-default="cotrip">Use built-in key</button></span></label>
+        <span class="in"><input name="cotrip" autocomplete="off" autocapitalize="off" spellcheck="false"><button data-paste="cotrip">Paste</button></span>
+        <span class="row2"><small data-status="cotrip"></small><span><button data-site="cotrip">Get a key ↗</button> <button data-default="cotrip">Use built-in key</button></span></span></label>
+    </div>
+  </div>
+
+  <!-- first run, no API keys yet: help getting the two free keys -->
+  <div id="welcome" class="sheet welcome" hidden>
+    <div class="list">
+      <h2>Welcome to Mountain Glass</h2>
+      <p class="lead">Weather works right away. For <b>live-traffic drive times</b> and <b>Colorado road alerts</b>, the app needs two free keys. It takes a few minutes:</p>
+      <ol class="how">
+        <li>Tap <b>Get a key</b> to open the website, then sign in or register.</li>
+        <li>Find your API key there and <b>copy</b> it.</li>
+        <li>Come back here. The app fills it in from your clipboard (or tap <b>Paste</b>).</li>
+      </ol>
+      <div class="svc">
+        <div class="top"><div><b>TomTom</b><small>Drive times with live traffic</small></div><button class="site" data-site="tomtom">Get a key ↗</button></div>
+        <div class="in"><input name="tomtom" placeholder="TomTom API key" autocomplete="off" autocapitalize="off" spellcheck="false"><button data-paste="tomtom">Paste</button></div>
+        <small class="st" data-status="tomtom"></small>
+      </div>
+      <div class="svc">
+        <div class="top"><div><b>CDOT (COtrip)</b><small>Colorado closures and chain laws</small></div><button class="site" data-site="cotrip">Get a key ↗</button></div>
+        <div class="in"><input name="cotrip" placeholder="CDOT API key" autocomplete="off" autocapitalize="off" spellcheck="false"><button data-paste="cotrip">Paste</button></div>
+        <small class="st" data-status="cotrip"></small>
+      </div>
+      <p class="note">CDOT may take a little while to approve a new account. You can skip now and add keys later from the menu → <b>API keys</b>. Without a TomTom key, drive times leave out traffic; without a CDOT key, road alerts are off.</p>
+      <div class="actions"><button class="skip">Skip for now</button><button class="save">Save keys</button></div>
     </div>
   </div>
 
@@ -69,5 +94,6 @@
   <script src="glass.js"></script>
   <script src="menu.js"></script>
   <script src="widget.js"></script>
+  <script src="onboarding.js"></script>
 </body>
 </html>

@@ -83,10 +83,33 @@
     keys.querySelector("[data-status=cotrip]").textContent = line("cotrip", "roads");
     keys.hidden = false;
   }
-  keys.addEventListener("click", e => {
-    const t = e.target.closest("[data-default],.save,.cancel");
+  async function checkKey(kind) {
+    const out = keys.querySelector(`[data-status=${kind}]`), v = keys.querySelector(`[name=${kind}]`).value;
+    if (!v.trim()) { out.textContent = "No key: " + (kind === "tomtom" ? "drive times without traffic" : "road alerts off"); return; }
+    out.textContent = KeyTools.STATUS.checking;
+    out.textContent = KeyTools.STATUS[await KeyTools.test(kind, v)];
+  }
+  ["tomtom", "cotrip"].forEach(k => keys.querySelector(`[name=${k}]`).addEventListener("change", () => checkKey(k)));
+  // Back from the website with a key copied? Fill it in.
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState !== "visible" || keys.hidden) return;
+    const v = await KeyTools.readClipboard();
+    for (const k of ["tomtom", "cotrip"]) {
+      const input = keys.querySelector(`[name=${k}]`);
+      if (KeyTools.looksLike(k, v) && input.value.trim() !== v) { input.value = v; checkKey(k); return; }
+    }
+  });
+  keys.addEventListener("click", async e => {
+    const t = e.target.closest("[data-default],[data-site],[data-paste],.save,.cancel");
     if (!t) return;
-    if (t.dataset.default) keys.querySelector(`[name=${t.dataset.default}]`).value = DataService.defaultKeys()[t.dataset.default];
+    e.preventDefault();                          // (buttons sit inside <label>s)
+    if (t.dataset.site) location.href = KeyTools.SITES[t.dataset.site];
+    else if (t.dataset.paste) {
+      const v = await KeyTools.readClipboard();
+      if (v) { keys.querySelector(`[name=${t.dataset.paste}]`).value = v; checkKey(t.dataset.paste); }
+      else keys.querySelector(`[name=${t.dataset.paste}]`).focus();
+    }
+    else if (t.dataset.default) { keys.querySelector(`[name=${t.dataset.default}]`).value = DataService.defaultKeys()[t.dataset.default]; checkKey(t.dataset.default); }
     else if (t.classList.contains("cancel")) keys.hidden = true;
     else DataService.saveKeys({ tomtom: keys.querySelector("[name=tomtom]").value, cotrip: keys.querySelector("[name=cotrip]").value });
   });
