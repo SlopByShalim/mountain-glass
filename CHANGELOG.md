@@ -3,6 +3,16 @@
 All notable changes to Mountain Glass are listed here, newest first.
 Version numbers follow `MAJOR.MINOR.PATCH`. They stay below 1.0 while the app is still changing quickly.
 
+## [0.4.2] - 2026-12-10
+
+### Fixed
+- A fresh copy from GitHub opened to a blank screen unless `www/config.example.js` was first copied to `www/config.js`. `www/config.js` (with blank keys) is now part of the repository, so new installs build as-is and open to the welcome screen.
+
+### Changed
+- Removed `www/config.example.js`.
+- Optional built-in keys now go in `www/config.local.js` (two lines, never uploaded) instead of `www/config.js`, which is now public. README updated.
+- README setup steps now include the command that adds the app icon.
+
 ## [0.4.1] - 2026-12-10
 
 ### Added

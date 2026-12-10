@@ -19,20 +19,17 @@ It fetches everything on the phone itself (Open-Meteo weather, TomTom drive time
 
 1. **Get the code.** On the GitHub page, click the green **Code** button → **Download ZIP**, and unzip it somewhere easy, such as your Desktop. (Or, with Git installed: `git clone https://github.com/SlopByShalim/mountain-glass.git`.)
 2. Open the `mountain-glass` folder in File Explorer, click the address bar, type `cmd` and press Enter.
-3. **Create your settings file.** The app reads its settings from `www/config.js`, which isn't on GitHub (so nobody's keys get uploaded). Make it from the example:
-   ```
-   copy www\config.example.js www\config.js
-   ```
-   Leave the two keys in it blank (`""`) to use the welcome screen (section 3), or paste your keys in now if you already have them.
-4. Run these one at a time:
+3. Run these one at a time:
    ```
    npm install
    npm run android:add
+   npx @capacitor/assets generate --android
    npx cap sync android
    npx cap open android
    ```
    * `npm install` downloads Capacitor, the toolkit that turns the web app into an Android app, and its clipboard plugin.
    * `npm run android:add` creates the `android` folder, then lets the app turn with the phone, makes it full-screen, keeps the screen awake, adds the location permission and installs the home-screen widget.
+   * `npx @capacitor/assets generate --android` puts the Mountain Glass icon into the app (answer **y** if it asks to install the tool).
    * `npx cap open android` opens the project in Android Studio. **The first time, wait for the progress bar at the bottom ("Gradle sync") to finish.** It can take 5–10 minutes.
 
 ## 3. Get your free API keys
@@ -68,7 +65,12 @@ The free plan includes a daily allowance of requests that's plenty for personal 
 
 ### Other ways to add or change keys
 * **In the app, any time:** menu → **API keys**. Keys entered in the app are saved only on that phone.
-* **In `www/config.js`, before building:** paste them between the quotes (`tomtom: "…"`, `cotrip: "…"`), then run `npx cap sync android` and rebuild. They become the built-in keys for your copy of the app. `config.js` is in `.gitignore`, so they never get uploaded to GitHub.
+* **Built into your own copy of the app (optional):** create a file `www/config.local.js` with these two lines and your keys between the quotes:
+  ```js
+  CONFIG.api_keys.tomtom = "your TomTom key";
+  CONFIG.api_keys.cotrip = "your CDOT key";
+  ```
+  Then run `npx cap sync android` and rebuild. The app uses these keys automatically, so the welcome screen won't appear. `config.local.js` is in `.gitignore`, so it never gets uploaded to GitHub. Don't put your keys in `www/config.js`: that file *is* on GitHub.
 
 ## 4. Put it on your phone
 
@@ -118,7 +120,8 @@ A 4×1 widget like the phone's weather widget: weather icon, temperature, and th
 
 | To change | Edit |
 |---|---|
-| Built-in API keys, units, refresh times, 24-hour clock | `www/config.js` |
+| Units, refresh times, 24-hour clock | `www/config.js` |
+| Your own built-in API keys (optional, never uploaded) | `www/config.local.js` (see section 3) |
 | The list of resorts you can pick (position, forecast elevation, Colorado roads to watch) | `www/catalog.js` |
 | Logos | put files in `www/logos/`, named exactly like the resort's `name` in `catalog.js` (`Vail.png`, `Copper Mountain.svg`, `Hidden Valley PA.png`, …). No file = a pin icon. |
 | The app icon | `assets/` (see section 7) |
@@ -161,5 +164,5 @@ Then click **▶ Run**. If the phone still shows the old icon, uninstall the app
 
 ## Good to know
 
-* The API keys are stored inside the app, so don't share the built APK or `config.js` publicly.
+* Keys in `www/config.local.js` are built into the app, so don't share an APK built with that file. Keys entered in the app itself are saved only on that phone.
 * Weather data: Open-Meteo.com (CC BY 4.0). Drive times: TomTom. Road alerts: CDOT COtrip.
