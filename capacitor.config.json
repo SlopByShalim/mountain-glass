@@ -1,0 +1,13 @@
+{
+  "appId": "com.mountainreport.glass",
+  "appName": "Mountain Glass",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  },
+  "android": {
+    "backgroundColor": "#0b1a4a"
+  }
+}

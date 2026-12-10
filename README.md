@@ -1,0 +1,90 @@
+# Mountain Glass for Android
+
+> **First time after downloading from GitHub:** copy `www/config.example.js` to `www/config.js` and paste your TomTom and COtrip keys into it. `config.js` is listed in `.gitignore`, so your keys never get uploaded.
+
+A phone weather-app style view of your ski resorts: temperature, drive time, 24-hour snowfall, the next hours, road alerts and the week ahead, over an animated mountain scene with a snowboarder. Drive times always start from **where the phone is**. It works upright or sideways.
+
+It fetches everything on the phone itself (Open-Meteo weather, TomTom drive times, CDOT road alerts), so no server is needed.
+
+---
+
+## 1. Install the tools (one time)
+
+1. **Node.js**: download the **LTS** version from nodejs.org and install with the defaults.
+   Check it: open a new Command Prompt and run `node -v`. It should print a version number (v20 or newer).
+2. **Android Studio**: download from developer.android.com/studio and install with the defaults.
+   **Open it once** and click through the setup wizard ("Standard" setup). This downloads the Android SDK, which takes a while.
+
+## 2. Create the Android project (one time)
+
+1. Unzip `mountain-report-glass.zip` somewhere easy, such as your Desktop.
+2. Open the `mountain-report-glass` folder in File Explorer, click the address bar, type `cmd` and press Enter.
+3. Run these one at a time:
+   ```
+   npm install
+   npm run android:add
+   npx cap sync android
+   npx cap open android
+   ```
+   * `npm install` downloads Capacitor, the toolkit that turns the web app into an Android app.
+   * `npm run android:add` creates the `android` folder, then lets the app turn with the phone, makes it full-screen, keeps the screen awake and adds the location permission.
+   * `npx cap open android` opens the project in Android Studio. **The first time, wait for the progress bar at the bottom ("Gradle sync") to finish.** It can take 5–10 minutes.
+
+## 3. Put it on your phone
+
+**Option A: straight from Android Studio over USB (easiest for updates)**
+1. On the phone, turn on developer mode: **Settings → About phone → tap "Build number" 7 times.**
+2. **Settings → System → Developer options → turn on "USB debugging".** Menu names vary a little by phone brand.
+3. Plug the phone into the PC and tap **Allow** on the phone's prompt.
+4. In Android Studio, pick your phone in the device dropdown at the top, then click the green **▶ Run** button.
+
+**Option B: build an APK file and copy it over**
+1. In Android Studio: **Build → Build App Bundle(s) / APK(s) → Build APK(s).**
+2. Click **"locate"** in the popup. The file is `android\app\build\outputs\apk\debug\app-debug.apk`.
+3. Copy it to the phone (USB, Google Drive, email to yourself), tap it, and allow "install unknown apps" when asked.
+
+Either way, the app appears as **Mountain Glass** in your app drawer. It installs separately from Mountain Report, so you can keep both.
+
+## 4. Using the app
+
+* **It opens on the overview:** a card for each resort, road alerts rotating along the top (tap to see the next), and the time and date at the bottom.
+* **See a resort:** tap its card, or swipe left. Keep swiping to go through the resorts in the same order as the overview. The dots at the top show where you are.
+* **Back to the overview:** tap the resort's name at the top of its page, or swipe back.
+* **Hourly row:** tap it (or the small button under it) to switch between chance of precipitation and snowfall per hour.
+* **Driving alert card:** rotates by itself; tap it to see the next alert.
+* **Turning the phone:** sideways shows everything on one screen; upright stacks it top to bottom (scroll down on a resort page for the alerts and the week). It follows your phone's **Auto-rotate** setting: with rotation locked, the app stays as it is.
+* **Location:** the first time, Android asks for location permission. Tap **Allow** (while using the app is enough). If location is off, drive times say "Turn on location", and everything else still works. Your position is checked again every time drive times refresh (every 10 minutes).
+* **Refresh button (bottom-right):** fetches everything now.
+
+The sky follows the time of day (night, morning, day, evening, from the resorts' sunrise and sunset), snow falls on the page of any resort where it's snowing, and the snowboarder changes pose with the time of day and every 20 minutes.
+
+## 5. Changing settings or logos
+
+| To change | Edit |
+|---|---|
+| Resorts, API keys, units, refresh times, 24-hour clock | `www/config.js` |
+| Logos | put files in `www/logos/`, named exactly like the resort (`Keystone.png`, `Copper Mountain.svg`, …) |
+| The look | `www/glass.js` (snowboarder poses are near the top) and `www/glass.css` |
+
+After any change, update the app:
+```
+npx cap sync android
+```
+Then click **▶ Run** in Android Studio again, or rebuild the APK.
+
+## 6. Optional: an app icon
+
+1. Make a square PNG at least 1024×1024 px and save it as `assets/icon.png` (create the `assets` folder).
+2. Run `npx @capacitor/assets generate --android`, then `npx cap sync android` and rebuild.
+
+## How it works
+
+* `www/data.js` fetches the weather (including the 24-hour and 8-day forecast) for each resort, finds the phone's location, then asks TomTom for drive times from there and filters CDOT road alerts to the roads between you and each resort.
+* `www/glass.js` draws the screen. The one-line outlook at the top of each resort's cards ("Snow tapering by 1 AM. 2" more by morning…") is written by the app from the forecast numbers.
+* **Last good data is saved on the phone**, so it shows the most recent picture immediately when opened, even with no signal.
+* **It only updates while it's open.** Android pauses apps in the background, which saves battery.
+
+## Good to know
+
+* The API keys are stored inside the app, so don't share the built APK or `config.js` publicly.
+* Weather data: Open-Meteo.com (CC BY 4.0). Drive times: TomTom. Road alerts: CDOT COtrip.

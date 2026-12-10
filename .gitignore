@@ -1,0 +1,5 @@
+node_modules/
+android/
+
+# Your real settings and API keys stay on your PC only
+www/config.js

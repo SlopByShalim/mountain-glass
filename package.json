@@ -1,0 +1,19 @@
+{
+  "name": "mountain-report-glass",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mountain Report frosted-glass phone app",
+  "scripts": {
+    "android:add": "npx cap add android && node setup/patch-android.js",
+    "android:patch": "node setup/patch-android.js",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "latest",
+    "@capacitor/core": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "latest"
+  }
+}

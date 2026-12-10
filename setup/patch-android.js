@@ -1,0 +1,88 @@
+// Run once after "npx cap add android" (npm run android:add does it for you).
+// Makes the app: turn with the phone (portrait or landscape, following the phone's Auto-rotate
+// setting), full-screen (no status/navigation bars), keep the screen awake while it's open,
+// draw behind a camera notch, and ask for location (drive times start from where the phone is).
+const fs = require("fs");
+const path = require("path");
+
+const root = path.resolve(__dirname, "..");
+const cfg = JSON.parse(fs.readFileSync(path.join(root, "capacitor.config.json"), "utf8"));
+const appId = cfg.appId;
+
+// 1) Orientation
+const manifestPath = path.join(root, "android", "app", "src", "main", "AndroidManifest.xml");
+if (!fs.existsSync(manifestPath)) {
+  console.error("Couldn't find android/app/src/main/AndroidManifest.xml. Run 'npx cap add android' first.");
+  process.exit(1);
+}
+let manifest = fs.readFileSync(manifestPath, "utf8");
+// "fullUser": turns between portrait and landscape as the phone turns, but only when the
+// phone's own Auto-rotate setting is on (rotation lock keeps it where it is).
+if (manifest.includes("android:screenOrientation")) {
+  manifest = manifest.replace(/android:screenOrientation="[^"]*"/, 'android:screenOrientation="fullUser"');
+} else {
+  manifest = manifest.replace(/<activity(\s)/, '<activity android:screenOrientation="fullUser"$1');
+}
+fs.writeFileSync(manifestPath, manifest);
+console.log("✓ The app turns with the phone (follows the phone's Auto-rotate setting)");
+
+// 1b) Location permission, for "Beta features" (drive times from where the phone is)
+manifest = fs.readFileSync(manifestPath, "utf8");
+if (!manifest.includes("ACCESS_COARSE_LOCATION")) {
+  manifest = manifest.replace("</manifest>",
+    '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n' +
+    '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n' +
+    '    <uses-feature android:name="android.hardware.location.gps" android:required="false" />\n</manifest>');
+  fs.writeFileSync(manifestPath, manifest);
+  console.log("✓ Added location permission (drive times start from where the phone is)");
+} else {
+  console.log("• Location permission already added");
+}
+
+// 2) Full-screen + keep screen awake
+const javaDir = path.join(root, "android", "app", "src", "main", "java", ...appId.split("."));
+const activityPath = path.join(javaDir, "MainActivity.java");
+const activity = `package ${appId};
+
+import android.os.Build;
+import android.os.Bundle;
+import android.view.WindowManager;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // Keep the screen on while the app is open (delete this line to let the phone sleep normally)
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // Draw into the camera-notch area too
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            getWindow().getAttributes().layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        }
+        hideSystemBars();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideSystemBars();
+    }
+
+    // Hide the status and navigation bars; swipe from an edge to show them briefly.
+    private void hideSystemBars() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        WindowInsetsControllerCompat c =
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        c.hide(WindowInsetsCompat.Type.systemBars());
+        c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    }
+}
+`;
+fs.mkdirSync(javaDir, { recursive: true });
+fs.writeFileSync(activityPath, activity);
+console.log("✓ Full-screen and keep-awake added (" + path.relative(root, activityPath) + ")");
+console.log("Done. Next: npx cap sync android, then npx cap open android");

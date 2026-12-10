@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Mountain Glass</title>
+  <link rel="stylesheet" href="glass.css">
+</head>
+<body>
+  <svg id="sky" preserveAspectRatio="xMidYMin slice"></svg>
+  <canvas id="snow"></canvas>
+  <!-- page 0 is the overview; the next pages are the resorts, in the same order -->
+  <div id="pager"></div>
+
+  <div id="updated"></div>
+  <button id="refreshBtn" aria-label="Refresh now">
+    <svg viewBox="0 0 24 24" width="26" height="26"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="glass.js"></script>
+</body>
+</html>
