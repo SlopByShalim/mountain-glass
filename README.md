@@ -7,6 +7,16 @@ A phone weather-app style view of your ski resorts: temperature, drive time, 24-
 It fetches everything on the phone itself (Open-Meteo weather, TomTom drive times, CDOT road alerts), so no server is needed.
 
 ---
+<p>
+<img width="216" height="468" alt="image" src="https://github.com/user-attachments/assets/a1a2a9c4-2317-44a5-aeb6-b0ae85ce4d4e" />
+<img width="216" height="468" alt="image" src="https://github.com/user-attachments/assets/e59adf1f-0b1e-4b0a-9045-2d264dc3de39" />
+<img width="216" height="468" alt="image" src="https://github.com/user-attachments/assets/1e72be2e-c6ad-40b5-9517-397719d6565a" />
+</p>
+<img width="468" height="216" alt="image" src="https://github.com/user-attachments/assets/0edf0b66-a062-4d40-8216-993b99c84155" />
+<p><img width="216" height="468" alt="image" src="https://github.com/user-attachments/assets/458836c8-1965-498f-93a6-4bf57b2837f4" />
+   <img width="216" height="468" alt="image" src="https://github.com/user-attachments/assets/5be49706-2397-4c14-938c-cbd979fe237d" />
+</p>
+
 
 ## 1. Install the tools (one time)
 
