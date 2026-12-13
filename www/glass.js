@@ -376,10 +376,17 @@ function alertCard(r, [x, y, w, h]) {
     <div class="sub">${a ? esc(a.sub) : `Nothing reported between you and ${esc(r.name)}`}</div>
     ${alerts.length > 1 ? `<div class="adots">${alerts.map((_, j) => `<i class="${j === ai ? "on" : ""}"></i>`).join("")}</div>` : ""}</div>`;
 }
+// days from today (0 = today) for a forecast date like "2026-12-17"
+const dayOffset = iso => {
+  const t = now(), a = new Date(t.getFullYear(), t.getMonth(), t.getDate()), [y, m, d] = iso.split("-").map(Number);
+  return Math.round((new Date(y, m - 1, d) - a) / 864e5);
+};
 function weekCard(r, [x, y, w, h]) {
   const days = r.weather?.data?.detail?.days || [];
+  const ri = D.resorts.indexOf(r);
+  // tap a day (not Yesterday) -> that day on weather.com's 10-day forecast
   return `<div class="card week" style="left:${x}px; top:${y}px; width:${w}px; height:${h}px">
-    ${days.map(dy => `<div class="row${dy.yesterday ? " y" : ""}"><div class="d">${dy.yesterday ? "Yesterday" : dy.today ? "Today" : dayLabel(dy.date)}</div>
+    ${days.map(dy => `<div class="row${dy.yesterday ? " y" : ""}"${dy.yesterday ? "" : ` data-day="${dayOffset(dy.date)}" data-resort="${ri}"`}><div class="d">${dy.yesterday ? "Yesterday" : dy.today ? "Today" : dayLabel(dy.date)}</div>
       <div class="p">${dy.yesterday ? "" : UMB + dy.pop + "%"}</div>
       <div>${dy.yesterday ? "" : icon(iconKind(dy.day_code, 1), 50)}</div><div>${dy.yesterday ? "" : icon(iconKind(dy.night_code, 0), 50)}</div>
       <div class="hl">${dy.hi}°&nbsp;&nbsp;${dy.lo}°</div></div>`).join("")}</div>`;
@@ -417,9 +424,10 @@ function render() {
   pager.scrollLeft = page * innerWidth;
 }
 pager.addEventListener("click", e => {
-  const t = e.target.closest("[data-open],[data-home],[data-hours],[data-alert],[data-ticker],[data-directions]");
+  const t = e.target.closest("[data-open],[data-home],[data-hours],[data-alert],[data-ticker],[data-directions],[data-day]");
   if (!t) return;
   if (t.dataset.directions) openDirections(D.resorts[+t.dataset.directions]);   // drive time -> Google Maps
+  else if (t.dataset.day) openDayForecast(D.resorts[+t.dataset.resort], +t.dataset.day);   // a day -> weather.com
   else if (t.dataset.open) goTo(+t.dataset.open);                       // overview card -> its resort page
   else if (t.hasAttribute("data-home")) goTo(0);                   // resort name -> back to the overview
   else if (t.hasAttribute("data-hours")) { hourMode = hourMode === "pop" ? "snow" : "pop"; refreshCards(true, false); }
@@ -429,18 +437,36 @@ pager.addEventListener("click", e => {
 // Google Maps driving directions to the resort, starting from wherever the phone is.
 // Asks first (it leaves the app). The app hands Google links to the phone, so this opens the
 // Google Maps app (or the browser if Maps isn't installed).
-function openDirections(r) {
-  if (!r) return;
-  const box = document.getElementById("mapsConfirm");
-  box.querySelector(".msg").textContent = `Get driving directions to ${r.name}? This will leave Mountain Glass.`;
-  box.dataset.url = `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}&travelmode=driving`;
+// Ask before leaving the app for another app or website.
+function confirmLeave(title, message, goLabel, url) {
+  const box = document.getElementById("leaveConfirm");
+  box.querySelector("h2").textContent = title;
+  box.querySelector(".msg").textContent = message;
+  box.querySelector(".go").textContent = goLabel;
+  box.dataset.url = url;
   box.hidden = false;
 }
-document.getElementById("mapsConfirm").addEventListener("click", e => {
+document.getElementById("leaveConfirm").addEventListener("click", e => {
   const box = e.currentTarget;
-  if (e.target.closest(".go")) { box.hidden = true; window.__lastDirections = box.dataset.url; location.href = box.dataset.url; }
+  if (e.target.closest(".go")) { box.hidden = true; window.__lastLeave = box.dataset.url; location.href = box.dataset.url; }
   else if (e.target.closest(".cancel") || e.target === box) box.hidden = true;   // Cancel, or tap outside the box
 });
+// Google Maps driving directions to the resort, starting from wherever the phone is.
+function openDirections(r) {
+  if (!r) return;
+  confirmLeave("Open Google Maps?", `Get driving directions to ${r.name}? This will leave Mountain Glass.`, "Open Maps",
+    `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}&travelmode=driving`);
+}
+// weather.com's 10-day forecast for the resort, opened at the tapped day.
+// weather.com takes coordinates in place of its own location ID (5 decimals, or it may not find the spot),
+// and #detailIndexN expands the day N days after today.
+function openDayForecast(r, offset) {
+  if (!r || offset < 0) return;
+  const t = now(); t.setDate(t.getDate() + offset);
+  const day = offset === 0 ? "today" : t.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
+  confirmLeave("Open weather.com?", `See ${day}'s forecast for ${r.name} on weather.com? This will leave Mountain Glass.`, "Open weather.com",
+    `https://weather.com/weather/tenday/l/${(+r.lat).toFixed(5)},${(+r.lon).toFixed(5)}#detailIndex${offset}`);
+}
 // Redraw just the hourly cards (after the snowfall toggle) or the alert cards (as they rotate)
 function refreshCards(hours, alerts) {
   if (!D || !built) return;

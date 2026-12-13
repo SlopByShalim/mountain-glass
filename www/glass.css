@@ -89,6 +89,8 @@ html, body {
 .row .p { font-size: 23px; font-weight: 500; display: flex; gap: 5px; align-items: center; justify-content: flex-end; padding-right: 10px; }
 .row .hl { font-size: 35px; font-weight: 700; text-align: right; letter-spacing: -.5px; white-space: nowrap; }
 .row.y { opacity: .55; }
+.row[data-day] { cursor: pointer; border-radius: 18px; margin: 0 -14px; padding: 0 14px; }   /* tap a day -> weather.com */
+.row[data-day]:active { background: rgba(255, 255, 255, .10); }
 
 /* ---------- portrait: each page scrolls vertically ---------- */
 body.portrait .page { overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; scrollbar-width: none; }

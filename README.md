@@ -104,6 +104,7 @@ Either way, the app appears as **Mountain Glass** in your app drawer. It install
 * **See a resort:** tap its card, or swipe left. Keep swiping to go through the resorts in the same order as the overview. The dots at the top show where you are.
 * **Back to the overview:** tap the resort's name at the top of its page, or swipe back.
 * **Directions:** on a resort's page, tap the drive time (the small diamond arrow next to it shows it's tappable). The app asks "Open Google Maps?" first; tap **Open Maps** for driving directions from where you are to the resort, or **Cancel** (or tap outside the box) to stay.
+* **A day's forecast on weather.com:** on a resort's page, tap any day in the week list (Today onward). The app asks "Open weather.com?" first, then opens weather.com's 10-day forecast for that resort with that day expanded. No account needed.
 * **Hourly row:** tap it (or the small button under it) to switch between chance of precipitation and snowfall per hour.
 * **Driving alert card:** rotates by itself; tap it to see the next alert.
 * **Turning the phone:** sideways shows everything on one screen; upright stacks it top to bottom (scroll down on a resort page for the alerts and the week). It follows your phone's **Auto-rotate** setting: with rotation locked, the app stays as it is.

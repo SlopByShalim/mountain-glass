@@ -3,6 +3,14 @@
 All notable changes to Mountain Glass are listed here, newest first.
 Version numbers follow `MAJOR.MINOR.PATCH`. They stay below 1.0 while the app is still changing quickly.
 
+## [0.5.0] - 2026-12-13
+
+### Added
+- **Tap a day for weather.com:** on a resort's page, tap any day in the week list (Today onward) to open weather.com's 10-day forecast for that resort, with that day expanded. It asks first, like the Maps directions. No account or key needed: the link uses the resort's coordinates and the number of days from today.
+
+### Changed
+- The "Open Google Maps?" box is now a shared "leave the app?" box used by both the directions and the weather.com links.
+
 ## [0.4.2] - 2026-12-10
 
 ### Fixed
